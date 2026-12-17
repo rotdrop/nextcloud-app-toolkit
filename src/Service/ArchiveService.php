@@ -363,7 +363,7 @@ class ArchiveService
   public function open(File $fileNode, ?int $sizeLimit = null, #[SensitiveParameter] ?string $password = null):?ArchiveService
   {
     if (!$this->canOpen($fileNode)) {
-      throw new Exceptions\ArchiveCannotOpenException($this->t('Unable to open archive file %s (%s)', [
+      throw new Exceptions\ArchiveCannotOpenException($this->t('Unable to open archive file %1$s (%2$s)', [
         $fileNode->getPath(), self::getLocalPath($fileNode),
       ]));
     }
@@ -375,7 +375,7 @@ class ArchiveService
     $this->restoreProcessEnvironment();
 
     if (empty($this->archiver)) {
-      throw new Exceptions\ArchiveCannotOpenException($this->t('Unable to open archive file %s (%s)', [
+      throw new Exceptions\ArchiveCannotOpenException($this->t('Unable to open archive file %1$s (%2$s)', [
         $fileNode->getPath(), self::getLocalPath($fileNode),
       ]));
     }
