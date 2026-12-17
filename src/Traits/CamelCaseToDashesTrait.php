@@ -47,23 +47,25 @@ trait CamelCaseToDashesTrait
     }
 
     if ($dashes === '') {
-      $str = mb_strtoupper(mb_substr($string, 0, 1)) . mb_substr($string, 1);
+      $parts = [$string];
     } else {
       $parts = preg_split(
         '/[' . preg_quote($dashes, '/') . ']+/u',
         $string,
       );
-      $str = '';
-      foreach ($parts ?: [] as $part) {
-        if ($part === '') {
-          continue;
-        }
-        $str .= mb_strtoupper(mb_substr($part, 0, 1)) . mb_substr($part, 1);
-      }
     }
 
-    if (!$capitalizeFirstCharacter) {
-      $str = mb_strtolower(mb_substr($str, 0, 1)) . mb_substr($str, 1);
+    $str = '';
+    foreach ($parts ?: [] as $part) {
+      if ($part === '') {
+        continue;
+      }
+      // Select the final case of the first word directly, otherwise
+      // e.g. "ß" would be expanded to "SS" and only half lower-cased.
+      $first = ($str === '' && !$capitalizeFirstCharacter)
+        ? mb_strtolower(mb_substr($part, 0, 1))
+        : mb_strtoupper(mb_substr($part, 0, 1));
+      $str .= $first . mb_substr($part, 1);
     }
 
     return $str;

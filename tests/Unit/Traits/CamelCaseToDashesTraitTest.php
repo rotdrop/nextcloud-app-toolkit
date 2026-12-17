@@ -53,6 +53,9 @@ class CamelCaseToDashesTraitTest extends TestCase
     $this->assertSame('ÜberUns', $converter->convertDashesToCamelCase('über uns', true, ' '));
     $this->assertSame('ÉlanVital', $converter->convertDashesToCamelCase('élan vital', true, ' '));
     $this->assertSame('überUns', $converter->convertDashesToCamelCase('über–uns', false, '–'));
+    $this->assertSame('ßetaTest', $converter->convertDashesToCamelCase('ßeta-test', false));
+    $this->assertSame('ßetaTest', $converter->convertDashesToCamelCase('ßetaTest', false, ''));
+    $this->assertSame('SSetaTest', $converter->convertDashesToCamelCase('ßeta-test', true));
   }
 
   public function testCamelCaseToDashesWithUnicodeCharacters(): void
