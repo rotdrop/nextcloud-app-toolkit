@@ -90,7 +90,7 @@ trait CamelCaseToDashesTrait
 
     $string = mb_strtolower(mb_substr($string, 0, 1)) . mb_substr($string, 1);
     $string = preg_replace(
-      '/(\p{Lu}|\p{N}+|\p{P}+|\p{S}+)/u',
+      '/(\p{Lu}|\p{N}+|[\p{P}\p{S}]+)/u',
       $separator . '$1',
       $string,
     );
