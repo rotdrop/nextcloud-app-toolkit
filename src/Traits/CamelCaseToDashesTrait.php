@@ -42,13 +42,30 @@ trait CamelCaseToDashesTrait
    */
   protected static function dashesToCamelCase(string $string, bool $capitalizeFirstCharacter = false, string $dashes = '_-'):string
   {
-    if ($string === null) {
-      return null;
+    if ($string === '') {
+      return '';
     }
-    $str = str_replace(str_split($dashes), '', ucwords($string, $dashes));
 
-    if (!$capitalizeFirstCharacter) {
-      $str[0] = strtolower($str[0]);
+    if ($dashes === '') {
+      $parts = [$string];
+    } else {
+      $parts = preg_split(
+        '/[' . preg_quote($dashes, '/') . ']+/u',
+        $string,
+      );
+    }
+
+    $str = '';
+    foreach ($parts ?: [] as $part) {
+      if ($part === '') {
+        continue;
+      }
+      // Select the final case of the first word directly, otherwise
+      // e.g. "ß" would be expanded to "SS" and only half lower-cased.
+      $first = ($str === '' && !$capitalizeFirstCharacter)
+        ? mb_strtolower(mb_substr($part, 0, 1))
+        : mb_strtoupper(mb_substr($part, 0, 1));
+      $str .= $first . mb_substr($part, 1);
     }
 
     return $str;
@@ -69,6 +86,17 @@ trait CamelCaseToDashesTrait
    */
   protected static function camelCaseToDashes(string $string, string $separator = '-'):string
   {
-    return strtolower(preg_replace('/([A-Z]|[0-9]+|[[:punct:]]+)/', $separator . '$1', lcfirst($string)));
+    if ($string === '') {
+      return '';
+    }
+
+    $string = mb_strtolower(mb_substr($string, 0, 1)) . mb_substr($string, 1);
+    $string = preg_replace(
+      '/(\p{Lu}|\p{N}+|[\p{P}\p{S}]+)/u',
+      $separator . '$1',
+      $string,
+    );
+
+    return mb_strtolower($string ?? '');
   }
 }
