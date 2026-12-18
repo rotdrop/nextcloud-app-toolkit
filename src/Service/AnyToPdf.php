@@ -436,7 +436,7 @@ class AnyToPdf
       $converter,
       '--mime-type=' . $mimeType,
     ]);
-    $process->setInput($data)->run();
+    $process->setInput($data)->mustRun();
     return $process->getOutput();
   }
 
@@ -465,16 +465,21 @@ class AnyToPdf
       ]);
       $process->setInput($data);
       try {
-        $process->run();
+        $process->mustRun();
         $retry = false;
       } catch (ProcessExceptions\ProcessTimedOutException $timedOutException) {
         $this->logException($timedOutException, 'Unrecoverable exception');
-        $retry = false;
+        throw $timedOutException;
       } catch (Throwable $t) {
         $this->logException($t, 'Retry after exception, trial number ' . ($count + 1));
+        $lastFailure = $t;
         $retry = true;
       }
     } while ($retry && $count++ < self::UNOCONV_RETRIES);
+
+    if ($retry) {
+      throw $lastFailure;
+    }
 
     return $process->getOutput();
   }
@@ -501,16 +506,21 @@ class AnyToPdf
       ]);
       $process->setInput($data);
       try {
-        $process->run();
+        $process->mustRun();
         $retry = false;
       } catch (ProcessExceptions\ProcessTimedOutException $timedOutException) {
         $this->logException($timedOutException, 'Unrecoverable exception');
-        $retry = false;
+        throw $timedOutException;
       } catch (Throwable $t) {
         $this->logException($t, 'Retry after exception, trial number ' . ($count + 1));
+        $lastFailure = $t;
         $retry = true;
       }
     } while ($retry && $count++ < self::UNOCONV_RETRIES);
+
+    if ($retry) {
+      throw $lastFailure;
+    }
 
     return $process->getOutput();
   }
@@ -540,7 +550,7 @@ m2h_text_plain::filter; nonfixed
       '-attachmentdir', $attachmentFolder,
       '-rcfile', $rcFile,
     ]);
-    $process->setInput($data)->run();
+    $process->setInput($data)->mustRun();
     $htmlData = $process->getOutput();
     $replacements = [];
     foreach (scandir($attachmentFolder) as $dirEntry) {
@@ -575,7 +585,7 @@ m2h_text_plain::filter; nonfixed
       $converter,
       '-', '-',
     ]);
-    $process->setInput($data)->run();
+    $process->setInput($data)->mustRun();
     return $process->getOutput();
   }
 
@@ -594,7 +604,7 @@ m2h_text_plain::filter; nonfixed
       $converter,
       '-', '-',
     ]);
-    $process->setInput($data)->run();
+    $process->setInput($data)->mustRun();
     return $process->getOutput();
   }
 
@@ -613,7 +623,7 @@ m2h_text_plain::filter; nonfixed
       $converter,
       '-', '-',
     ]);
-    $process->setInput($data)->run();
+    $process->setInput($data)->mustRun();
     return $process->getOutput();
   }
 
@@ -658,7 +668,7 @@ m2h_text_plain::filter; nonfixed
       $converter,
       '-s',
     ], $options));
-    $process->setInput($data)->run();
+    $process->setInput($data)->mustRun();
     return $process->getOutput();
   }
 
@@ -684,11 +694,13 @@ m2h_text_plain::filter; nonfixed
       '-o', $outputFile,
       $inputFile,
     ]);
-    $process->run();
-    $data = file_get_contents($outputFile);
-
-    unlink($inputFile);
-    unlink($outputFile);
+    try {
+      $process->mustRun();
+      $data = file_get_contents($outputFile);
+    } finally {
+      unlink($inputFile);
+      unlink($outputFile);
+    }
     return $data;
   }
 
@@ -708,7 +720,7 @@ m2h_text_plain::filter; nonfixed
     try {
       // we actually want to have "--rotation=ifvalid", see issue #100 on https://gitlab.mister-muffin.de/josch/img2
       $process = new Process([ $converter, '--version' ]);
-      $process->run();
+      $process->mustRun();
       $versionString = $process->getOutput();
       // img2pdf 0.4.4
       $matches = null;
@@ -732,7 +744,7 @@ m2h_text_plain::filter; nonfixed
       $processAndArgs[] = '--rotation=ifvalid'; // ignore broken rotation settings in EXIF meta data
     }
     $process = new Process($processAndArgs);
-    $process->setInput($data)->run();
+    $process->setInput($data)->mustRun();
     return $process->getOutput();
   }
 
