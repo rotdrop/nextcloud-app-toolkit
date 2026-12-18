@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-18
+
+### Fixed
+- Fix error handling in `AnyToPdf`: throw when external converter programs
+  fail instead of silently ignoring the failure.
+- Use test stubs instead of mocks without expectations to avoid PHPUnit
+  notices.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added
@@ -36,7 +44,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Initial versioned release of the toolkit, to be consumed as a Composer
   package by Nextcloud apps.
 
-[Unreleased]: https://github.com/rotdrop/nextcloud-app-toolkit/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/rotdrop/nextcloud-app-toolkit/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/rotdrop/nextcloud-app-toolkit/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/rotdrop/nextcloud-app-toolkit/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/rotdrop/nextcloud-app-toolkit/releases/tag/v1.0.0
 [0.1.0]: https://github.com/rotdrop/nextcloud-app-toolkit/releases/tag/v0.1.0
