@@ -51,7 +51,7 @@ class AuthenticatedCommandTraitTest extends TestCase
     $localization = $this->createLocalization();
     $userManager = $this->createMock(IUserManager::class);
     $userSession = $this->createMock(IUserSession::class);
-    $user = $this->createMock(IUser::class);
+    $user = $this->createStub(IUser::class);
 
     $userManager->expects($this->once())->method('get')->with('alice')->willReturn($user);
     $userSession->expects($this->once())->method('setUser')->with($user);
@@ -88,13 +88,13 @@ class AuthenticatedCommandTraitTest extends TestCase
     $localization = $this->createLocalization();
     $userManager = $this->createMock(IUserManager::class);
     $userSession = $this->createMock(IUserSession::class);
-    $user = $this->createMock(IUser::class);
+    $user = $this->createStub(IUser::class);
 
     $userManager->expects($this->once())->method('get')->with('alice')->willReturn($user);
     $userSession->expects($this->once())->method('setUser')->with($user);
     $userSession->expects($this->once())->method('login')->with('alice', 'secret')->willReturn(true);
 
-    $input = $this->createMock(InputInterface::class);
+    $input = $this->createStub(InputInterface::class);
     $output = $this->createMock(OutputInterface::class);
     $output->expects($this->once())->method('writeln')->with('Login succeeded.');
     $questions = [];
@@ -166,7 +166,7 @@ class AuthenticatedCommandTraitTest extends TestCase
 
   private function createLocalization(): IL10N
   {
-    $localization = $this->createMock(IL10N::class);
+    $localization = $this->createStub(IL10N::class);
     $localization->method('t')->willReturnCallback(fn(string $text): string => $text);
     return $localization;
   }

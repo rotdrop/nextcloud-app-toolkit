@@ -106,7 +106,7 @@ class AbstractEntityManagerTest extends TestCase
 {
   private function initialize($connection): void
   {
-    $wrapped = $this->createMock(EntityManagerInterface::class);
+    $wrapped = $this->createStub(EntityManagerInterface::class);
     $wrapped->method('getConnection')->willReturn($connection);
     $manager = new TestEntityManager($wrapped);
 
