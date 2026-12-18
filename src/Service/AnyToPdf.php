@@ -432,7 +432,7 @@ class AnyToPdf
   protected function genericConvert(string $data, string $mimeType, string $converterName):string
   {
     $converter = $this->findExecutable($converterName);
-    $process = new Process([
+    $process = $this->createProcess([
       $converter,
       '--mime-type=' . $mimeType,
     ]);
@@ -456,7 +456,7 @@ class AnyToPdf
     $retry = false;
     $count = 0;
     do {
-      $process = new Process([
+      $process = $this->createProcess([
         $converter,
         '--convert-to', 'pdf',
         '--filter-options', 'ExportNotes=false',
@@ -498,7 +498,7 @@ class AnyToPdf
     $retry = false;
     $count = 0;
     do {
-      $process = new Process([
+      $process = $this->createProcess([
         $converter,
         '-f', 'pdf',
         '--stdin', '--stdout',
@@ -544,7 +544,7 @@ m2h_text_plain::filter; maxwidth=80
 m2h_text_plain::filter; nonfixed
 </MIMEArgs>
 ');
-    $process = new Process([
+    $process = $this->createProcess([
       $converter,
       '-single',
       '-attachmentdir', $attachmentFolder,
@@ -581,7 +581,7 @@ m2h_text_plain::filter; nonfixed
   {
     $converterName = 'ps2pdf';
     $converter = $this->findExecutable($converterName);
-    $process = new Process([
+    $process = $this->createProcess([
       $converter,
       '-', '-',
     ]);
@@ -600,7 +600,7 @@ m2h_text_plain::filter; nonfixed
   {
     $converterName = 'weasyprint';
     $converter = $this->findExecutable($converterName);
-    $process = new Process([
+    $process = $this->createProcess([
       $converter,
       '-', '-',
     ]);
@@ -619,7 +619,7 @@ m2h_text_plain::filter; nonfixed
   {
     $converterName = 'wkhtmltopdf';
     $converter = $this->findExecutable($converterName);
-    $process = new Process([
+    $process = $this->createProcess([
       $converter,
       '-', '-',
     ]);
@@ -664,7 +664,7 @@ m2h_text_plain::filter; nonfixed
   {
     $converterName = 'pandoc';
     $converter = $this->findExecutable($converterName);
-    $process = new Process(array_merge([
+    $process = $this->createProcess(array_merge([
       $converter,
       '-s',
     ], $options));
@@ -688,7 +688,7 @@ m2h_text_plain::filter; nonfixed
     file_put_contents($inputFile, $data);
 
     // As of mow tiff2pdf cannot write to stdout.
-    $process = new Process([
+    $process = $this->createProcess([
       $converter,
       '-p', $this->paperSize,
       '-o', $outputFile,
@@ -719,7 +719,7 @@ m2h_text_plain::filter; nonfixed
 
     try {
       // we actually want to have "--rotation=ifvalid", see issue #100 on https://gitlab.mister-muffin.de/josch/img2
-      $process = new Process([ $converter, '--version' ]);
+      $process = $this->createProcess([ $converter, '--version' ]);
       $process->mustRun();
       $versionString = $process->getOutput();
       // img2pdf 0.4.4
@@ -743,9 +743,22 @@ m2h_text_plain::filter; nonfixed
     if ($version['minor'] >= 4 && $version['patch'] >= 4) {
       $processAndArgs[] = '--rotation=ifvalid'; // ignore broken rotation settings in EXIF meta data
     }
-    $process = new Process($processAndArgs);
+    $process = $this->createProcess($processAndArgs);
     $process->setInput($data)->mustRun();
     return $process->getOutput();
+  }
+
+  /**
+   * Create the process object for the given command line. Mainly a seam for
+   * tests, e.g. in order to install a short timeout.
+   *
+   * @param array $command The program and its arguments.
+   *
+   * @return Process
+   */
+  protected function createProcess(array $command):Process
+  {
+    return new Process($command);
   }
 
   /**
